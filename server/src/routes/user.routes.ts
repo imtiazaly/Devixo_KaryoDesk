@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { UserController } from "../controllers/user.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
+import { validate } from "../middlewares/validate.middleware.js";
+import { changePasswordSchema } from "../schemas/user.schema.js";
 
 const router = Router();
 
@@ -19,7 +21,11 @@ router.delete("/members/:userId", UserController.removeOrganizationMember);
 router.patch("/profile", UserController.updateProfile);
 
 // Settings: Change password
-router.patch("/change-password", UserController.changePassword);
+router.patch(
+  "/change-password",
+  validate(changePasswordSchema),
+  UserController.changePassword,
+);
 
 // Settings: Admin — Update organization name
 router.patch("/organization", UserController.updateOrganization);

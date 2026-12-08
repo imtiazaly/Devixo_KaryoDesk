@@ -1,4 +1,12 @@
 import { z } from "zod";
+import { strongPasswordSchema } from "./auth.schema.js";
+
+export const changePasswordSchema = z.object({
+  body: z.object({
+    currentPassword: z.string().min(1, "Current password is required"),
+    newPassword: strongPasswordSchema,
+  }),
+});
 
 export const searchUsersSchema = z.object({
   query: z.object({
