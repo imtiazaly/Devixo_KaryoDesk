@@ -39,7 +39,7 @@ export default function App() {
       <div className="min-h-screen bg-[#09090b] flex flex-col items-center justify-center">
         <Loader2 className="w-8 h-8 text-indigo-500 animate-spin mb-3" />
         <p className="text-xs text-zinc-500 font-mono tracking-wider uppercase">
-          Initializing Mansooba...
+          Initializing KaryoDesk...
         </p>
       </div>
     );
