@@ -24,7 +24,7 @@ import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../../api/axios";
 import type { Notification } from "../../types";
-import { MansoobaLogo } from "../common/MansoobaLogo";
+import { MansoobaLogo } from "../common/KaryoDeskLogo";
 
 interface SidebarProps {
   onOpenCreateProject?: () => void;

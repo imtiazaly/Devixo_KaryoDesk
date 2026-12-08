@@ -15,7 +15,7 @@ import { useAppDispatch } from "../../store";
 import { setCredentials } from "../../store/slices/authSlice";
 import { connectSocket } from "../../lib/socket";
 import type { ApiResponse, User } from "../../types";
-import { MansoobaLogo } from "../../components/common/MansoobaLogo";
+import { MansoobaLogo } from "../../components/common/KaryoDeskLogo";
 
 type Step = 1 | 2;
 

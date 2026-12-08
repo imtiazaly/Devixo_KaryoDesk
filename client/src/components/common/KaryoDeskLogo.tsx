@@ -1,6 +1,6 @@
 import React from "react";
 
-interface MansoobaLogoProps {
+interface KaryoDeskLogoProps {
   size?: "sm" | "md" | "lg" | "xl";
   showWordmark?: boolean;
   className?: string;
@@ -14,7 +14,7 @@ const sizeMap = {
   xl: { icon: 50, text: "text-2xl", gap: "gap-3.5" },
 };
 
-export const MansoobaLogo: React.FC<MansoobaLogoProps> = ({
+export const KaryoDeskLogo: React.FC<KaryoDeskLogoProps> = ({
   size = "md",
   showWordmark = true,
   className = "",
@@ -124,7 +124,7 @@ export const MansoobaLogo: React.FC<MansoobaLogoProps> = ({
           <span
             className={`font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-zinc-100 via-zinc-200 to-zinc-400 ${currentSize.text}`}
           >
-            Mansooba
+            KaryoDesk
           </span>
           {badge && (
             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-950/60 text-indigo-300 border border-indigo-500/30">
