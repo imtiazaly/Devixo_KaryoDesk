@@ -24,7 +24,7 @@ import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../../api/axios";
 import type { Notification } from "../../types";
-import { MansoobaLogo } from "../common/KaryoDeskLogo";
+import { KaryoDeskLogo } from "../common/KaryoDeskLogo";
 
 interface SidebarProps {
   onOpenCreateProject?: () => void;
@@ -65,7 +65,7 @@ export const Sidebar = ({ onOpenCreateProject }: SidebarProps) => {
     dispatch(closeMobileSidebar());
   };
 
-  const orgName = user?.organization?.name || "Mansooba Organization";
+  const orgName = user?.organization?.name || "KaryoDesk Organization";
 
   return (
     <>
@@ -96,7 +96,7 @@ export const Sidebar = ({ onOpenCreateProject }: SidebarProps) => {
             onClick={handleNavClick}
             className="flex items-center gap-2 overflow-hidden"
           >
-            <MansoobaLogo size="sm" badge="v1.0" />
+            <KaryoDeskLogo size="sm" badge="v1.0" />
           </Link>
 
           <div className="flex items-center gap-1">
