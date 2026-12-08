@@ -742,7 +742,7 @@ export const MembersPage = () => {
                 workspace.
               </p>
               <p>
-                • Their personal Mansooba account will{" "}
+                • Their personal KaryoDesk account will{" "}
                 <strong className="text-zinc-200">NOT</strong> be deleted.
               </p>
             </div>
@@ -838,7 +838,7 @@ export const MembersPage = () => {
                     <UserCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-emerald-300">
-                        Existing Mansooba User Found
+                        Existing KaryoDesk User Found
                       </p>
                       <p className="text-[11px] text-zinc-300 mt-0.5">
                         <span className="font-semibold">{foundUser.name}</span>{" "}

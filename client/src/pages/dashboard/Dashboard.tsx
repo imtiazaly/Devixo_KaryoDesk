@@ -45,7 +45,7 @@ export const Dashboard = () => {
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
   const currentUser = useAppSelector((state) => state.auth.user);
-  const orgName = currentUser?.organization?.name || "Mansooba Organization";
+  const orgName = currentUser?.organization?.name || "KaryoDesk Organization";
 
   const { openCreateProject } = useOutletContext<{
     openCreateProject: () => void;
