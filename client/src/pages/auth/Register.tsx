@@ -15,7 +15,7 @@ import { useAppDispatch } from "../../store";
 import { setCredentials } from "../../store/slices/authSlice";
 import { connectSocket } from "../../lib/socket";
 import type { ApiResponse, User } from "../../types";
-import { MansoobaLogo } from "../../components/common/KaryoDeskLogo";
+import { KaryoDeskLogo } from "../../components/common/KaryoDeskLogo";
 
 type Step = 1 | 2;
 
@@ -85,7 +85,7 @@ export const Register = () => {
       dispatch(setCredentials({ user, token }));
       connectSocket(token);
 
-      toast.success(`Welcome to Mansooba! Workspace "${orgName}" is ready.`);
+      toast.success(`Welcome to KaryoDesk! Workspace "${orgName}" is ready.`);
       navigate("/");
     } catch (err) {
       if (axios.isAxiosError(err)) {
@@ -106,13 +106,13 @@ export const Register = () => {
       <div className="w-full max-w-md">
         {/* Brand */}
         <div className="flex flex-col items-center mb-8">
-          <MansoobaLogo size="xl" showWordmark={false} className="mb-4" />
+          <KaryoDeskLogo size="xl" showWordmark={false} className="mb-4" />
           <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">
             {step === 1 ? "Create your account" : "Set up your workspace"}
           </h1>
           <p className="text-sm text-zinc-400 mt-1 text-center">
             {step === 1
-              ? "Start collaborating with your team on Mansooba."
+              ? "Start collaborating with your team on KaryoDesk."
               : "Your workspace is where your team manages projects together."}
           </p>
         </div>
@@ -272,7 +272,7 @@ export const Register = () => {
                   <p className="text-[10px] text-zinc-500 mt-1.5 flex items-center gap-1 font-mono">
                     Workspace URL:
                     <span className="text-indigo-400">
-                      mansooba.app/{slugPreview}
+                      karyodesk.app/{slugPreview}
                     </span>
                   </p>
                 )}

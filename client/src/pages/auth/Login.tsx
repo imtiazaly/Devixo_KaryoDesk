@@ -8,7 +8,7 @@ import { useAppDispatch } from "../../store";
 import { setCredentials } from "../../store/slices/authSlice";
 import { connectSocket } from "../../lib/socket";
 import type { ApiResponse, User } from "../../types";
-import { MansoobaLogo } from "../../components/common/KaryoDeskLogo";
+import { KaryoDeskLogo } from "../../components/common/KaryoDeskLogo";
 
 export const Login = () => {
   const [email, setEmail] = useState("");
@@ -38,7 +38,7 @@ export const Login = () => {
       dispatch(setCredentials({ user, token }));
       connectSocket(token);
 
-      toast.success("Welcome back to Mansooba!");
+      toast.success("Welcome back to KaryoDesk!");
       navigate(from, { replace: true });
     } catch (err) {
       if (axios.isAxiosError(err)) {
@@ -57,9 +57,9 @@ export const Login = () => {
       <div className="w-full max-w-100">
         {/* Brand Header */}
         <div className="flex flex-col items-center mb-8">
-          <MansoobaLogo size="xl" showWordmark={false} className="mb-4" />
+          <KaryoDeskLogo size="xl" showWordmark={false} className="mb-4" />
           <h1 className="text-xl font-semibold text-zinc-100 tracking-tight">
-            Sign in to Mansooba
+            Sign in to KaryoDesk
           </h1>
           <p className="text-sm text-zinc-400 mt-1">
             Welcome back. Manage your projects with ease.
