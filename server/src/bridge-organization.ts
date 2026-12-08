@@ -8,11 +8,11 @@ async function bridge() {
 
   // 1. Create or Find Default Organization
   const org = await prisma.organization.upsert({
-    where: { slug: "mansooba-default" },
+    where: { slug: "karyodesk-default" },
     update: {},
     create: {
-      name: "Mansooba Organization",
-      slug: "mansooba-default",
+      name: "KaryoDesk Organization",
+      slug: "karyodesk-default",
     },
   });
 

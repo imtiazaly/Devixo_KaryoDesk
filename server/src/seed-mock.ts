@@ -13,16 +13,16 @@ const randomInt = (min: number, max: number): number =>
 
 // Realistic Mock Users
 const MOCK_USERS_DATA = [
-  { name: "Ali Khan", email: "ali.khan@mansooba.com" },
-  { name: "Sara Ahmed", email: "sara.ahmed@mansooba.com" },
-  { name: "Hamza Tariq", email: "hamza.tariq@mansooba.com" },
-  { name: "Zainab Fatima", email: "zainab.fatima@mansooba.com" },
-  { name: "Bilal Hussain", email: "bilal.hussain@mansooba.com" },
-  { name: "Ayesha Malik", email: "ayesha.malik@mansooba.com" },
-  { name: "Usman Farooq", email: "usman.farooq@mansooba.com" },
-  { name: "Hira Siddiqui", email: "hira.siddiqui@mansooba.com" },
-  { name: "Omer Sheikh", email: "omer.sheikh@mansooba.com" },
-  { name: "Fatima Noor", email: "fatima.noor@mansooba.com" },
+  { name: "Ali Khan", email: "ali.khan@karyodesk.com" },
+  { name: "Sara Ahmed", email: "sara.ahmed@karyodesk.com" },
+  { name: "Hamza Tariq", email: "hamza.tariq@karyodesk.com" },
+  { name: "Zainab Fatima", email: "zainab.fatima@karyodesk.com" },
+  { name: "Bilal Hussain", email: "bilal.hussain@karyodesk.com" },
+  { name: "Ayesha Malik", email: "ayesha.malik@karyodesk.com" },
+  { name: "Usman Farooq", email: "usman.farooq@karyodesk.com" },
+  { name: "Hira Siddiqui", email: "hira.siddiqui@karyodesk.com" },
+  { name: "Omer Sheikh", email: "omer.sheikh@karyodesk.com" },
+  { name: "Fatima Noor", email: "fatima.noor@karyodesk.com" },
 ];
 
 const COMMON_PASSWORD = "Password123!";
