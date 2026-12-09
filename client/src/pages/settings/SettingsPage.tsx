@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Header } from "../../components/layout/Header";
-import { apiClient } from "../../api/axios";
+import { apiClient, getAssetUrl } from "../../api/axios";
 import { useAppSelector, useAppDispatch } from "../../store";
 import { setUser } from "../../store/slices/authSlice";
 import {
@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Shield,
   Info,
+  Camera,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -85,6 +86,35 @@ export const SettingsPage = () => {
       toast.error(err.response?.data?.message || "Failed to update profile");
     },
   });
+
+  const avatarMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append("avatar", file);
+      return apiClient.patch("/users/avatar", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+    },
+    onSuccess: (res) => {
+      dispatch(
+        setUser({ ...currentUser!, avatarUrl: res.data.data.avatarUrl }),
+      );
+      toast.success("Profile photo updated!");
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Failed to upload photo");
+    },
+  });
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Image must be smaller than 2MB");
+      return;
+    }
+    avatarMutation.mutate(file);
+  };
 
   const passwordMutation = useMutation({
     mutationFn: () =>
@@ -177,9 +207,31 @@ export const SettingsPage = () => {
 
                 {/* Avatar + Current Info */}
                 <div className="flex items-center gap-4 mb-6 p-3 bg-[#18181b] border border-[#27272a] rounded-lg">
-                  <div className="w-12 h-12 rounded-full bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-lg font-bold text-indigo-300 shrink-0">
-                    {currentUser?.name?.charAt(0).toUpperCase()}
-                  </div>
+                  <label className="relative w-14 h-14 rounded-full bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-lg font-bold text-indigo-300 shrink-0 overflow-hidden cursor-pointer group">
+                    {currentUser?.avatarUrl ? (
+                      <img
+                        src={getAssetUrl(currentUser.avatarUrl) || ""}
+                        alt={currentUser.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      currentUser?.name?.charAt(0).toUpperCase()
+                    )}
+                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                      {avatarMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 text-white animate-spin" />
+                      ) : (
+                        <Camera className="w-4 h-4 text-white" />
+                      )}
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleAvatarChange}
+                      disabled={avatarMutation.isPending}
+                      className="hidden"
+                    />
+                  </label>
                   <div>
                     <p className="text-sm font-semibold text-zinc-100">
                       {currentUser?.name}

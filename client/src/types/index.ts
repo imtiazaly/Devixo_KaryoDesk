@@ -34,6 +34,7 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  avatarUrl?: string | null;
   isActive: boolean;
   organizationId?: string | null;
   organization?: Organization | null;

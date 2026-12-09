@@ -22,7 +22,7 @@ import {
 import { disconnectSocket } from "../../lib/socket";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
-import { apiClient } from "../../api/axios";
+import { apiClient, getAssetUrl } from "../../api/axios";
 import type { Notification } from "../../types";
 import { KaryoDeskLogo } from "../common/KaryoDeskLogo";
 
@@ -274,12 +274,20 @@ export const Sidebar = ({ onOpenCreateProject }: SidebarProps) => {
           {/* User Profile Card */}
           <div className="flex items-center justify-between p-2 rounded-lg bg-zinc-900/60 border border-zinc-800/60">
             <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="w-7 h-7 rounded-full bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
-                <span className="text-xs font-medium text-indigo-300">
-                  {user?.name?.charAt(0).toUpperCase() || (
-                    <UserIcon className="w-3.5 h-3.5" />
-                  )}
-                </span>
+              <div className="w-7 h-7 rounded-full bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center shrink-0 overflow-hidden">
+                {user?.avatarUrl ? (
+                  <img
+                    src={getAssetUrl(user.avatarUrl) || ""}
+                    alt={user.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="text-xs font-medium text-indigo-300">
+                    {user?.name?.charAt(0).toUpperCase() || (
+                      <UserIcon className="w-3.5 h-3.5" />
+                    )}
+                  </span>
+                )}
               </div>
               <div className="truncate">
                 <p className="text-xs font-medium text-zinc-200 truncate">

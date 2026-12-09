@@ -11,6 +11,16 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 
+export const API_ORIGIN = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1"
+).replace(/\/api\/v1\/?$/, "");
+
+export const getAssetUrl = (path?: string | null) => {
+  if (!path) return null;
+  if (path.startsWith("http")) return path;
+  return `${API_ORIGIN}${path}`;
+};
+
 // Request Interceptor: Attach JWT Token
 apiClient.interceptors.request.use(
   (config) => {
