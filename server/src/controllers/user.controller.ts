@@ -13,10 +13,10 @@ export class UserController {
           new ApiResponse(
             200,
             members,
-            "Organization members retrieved successfully"
-          )
+            "Organization members retrieved successfully",
+          ),
         );
-    }
+    },
   );
 
   // PATCH /users/members/:userId/role — Update member role (Admin only)
@@ -34,10 +34,10 @@ export class UserController {
       const result = await UserService.updateMemberRole(
         userId,
         role,
-        req.user!
+        req.user!,
       );
       res.status(200).json(new ApiResponse(200, result, result.message));
-    }
+    },
   );
 
   // DELETE /users/members/:userId — Remove member from organization (Admin only)
@@ -46,10 +46,10 @@ export class UserController {
       const userId = req.params.userId as string;
       const result = await UserService.removeOrganizationMember(
         userId,
-        req.user!
+        req.user!,
       );
       res.status(200).json(new ApiResponse(200, result, result.message));
-    }
+    },
   );
 
   // PATCH /users/profile — Update name
@@ -58,6 +58,22 @@ export class UserController {
     res
       .status(200)
       .json(new ApiResponse(200, updatedUser, "Profile updated successfully"));
+  });
+
+  // PATCH /users/avatar — Upload profile avatar
+  static updateAvatar = asyncHandler(async (req: Request, res: Response) => {
+    if (!req.file) {
+      return res
+        .status(400)
+        .json(new ApiResponse(400, null, "Avatar image file is required"));
+    }
+
+    const avatarUrl = `/uploads/avatars/${req.file.filename}`;
+    const updatedUser = await UserService.updateAvatar(req.user!.id, avatarUrl);
+
+    res
+      .status(200)
+      .json(new ApiResponse(200, updatedUser, "Avatar updated successfully"));
   });
 
   // PATCH /users/change-password — Change password
@@ -79,7 +95,7 @@ export class UserController {
       res
         .status(200)
         .json(new ApiResponse(200, org, "Organization updated successfully"));
-    }
+    },
   );
 
   static inviteUser = asyncHandler(async (req: Request, res: Response) => {

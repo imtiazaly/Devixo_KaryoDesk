@@ -317,6 +317,27 @@ export class UserService {
         name: true,
         email: true,
         role: true,
+        avatarUrl: true,
+        createdAt: true,
+        organizationId: true,
+        organization: {
+          select: { id: true, name: true, slug: true },
+        },
+      },
+    });
+  }
+
+  // 4b. Update Avatar
+  static async updateAvatar(userId: string, avatarUrl: string) {
+    return prisma.user.update({
+      where: { id: userId },
+      data: { avatarUrl },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        avatarUrl: true,
         createdAt: true,
         organizationId: true,
         organization: {

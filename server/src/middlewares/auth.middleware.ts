@@ -47,6 +47,7 @@ export const authenticate = async (
         email: true,
         name: true,
         role: true,
+        avatarUrl: true,
         isActive: true,
         organizationId: true,
         organization: {

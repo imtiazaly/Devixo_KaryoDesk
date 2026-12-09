@@ -3,6 +3,7 @@ import { UserController } from "../controllers/user.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import { changePasswordSchema } from "../schemas/user.schema.js";
+import { uploadAvatar } from "../middlewares/upload.middleware.js";
 
 const router = Router();
 
@@ -19,6 +20,13 @@ router.delete("/members/:userId", UserController.removeOrganizationMember);
 
 // Settings: Update profile name
 router.patch("/profile", UserController.updateProfile);
+
+// Settings: Upload profile avatar
+router.patch(
+  "/avatar",
+  uploadAvatar.single("avatar"),
+  UserController.updateAvatar,
+);
 
 // Settings: Change password
 router.patch(

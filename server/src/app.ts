@@ -1,4 +1,5 @@
 import express, { Application, Request, Response, NextFunction } from "express";
+import path from "path";
 import cors from "cors";
 import helmet from "helmet";
 import { apiRateLimiter } from "./middlewares/rateLimiter.middleware.js";
@@ -12,7 +13,11 @@ const app: Application = express();
 app.set("trust proxy", 1);
 
 // Security Middlewares
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  }),
+);
 // CORS configuration
 const allowedOrigins = [
   env.CLIENT_URL,
@@ -37,6 +42,9 @@ app.use(apiRateLimiter);
 // Body Parsers
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
+
+// Serve uploaded files
+app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
 
 // Root Route
 app.get("/", (req: Request, res: Response) => {

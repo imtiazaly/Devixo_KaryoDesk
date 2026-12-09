@@ -8,6 +8,7 @@ declare global {
         email: string;
         name?: string;
         role: Role;
+        avatarUrl?: string | null;
         organizationId?: string | null;
         organization?: {
           id: string;

@@ -69,6 +69,7 @@ export class AuthService {
           email: true,
           name: true,
           role: true,
+          avatarUrl: true,
           createdAt: true,
           organizationId: true,
           organization: {
@@ -132,6 +133,7 @@ export class AuthService {
         email: user.email,
         name: user.name,
         role: user.role,
+        avatarUrl: user.avatarUrl,
         organizationId: user.organizationId,
         organization: user.organization,
         createdAt: user.createdAt,
