@@ -2,6 +2,7 @@ import { NotificationType } from "@prisma/client";
 import { prisma } from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
 import { emitToUser } from "../config/socket.js";
+import { EmailService } from "./email.service.js";
 
 interface CreateNotificationInput {
   userId: string;
@@ -28,6 +29,25 @@ export class NotificationService {
 
     // Real-Time Event: User ko instantly notification deliver karein
     emitToUser(data.userId, "notification:new", notification);
+
+    // Non-blocking Email Notification
+    prisma.user
+      .findUnique({
+        where: { id: data.userId },
+        select: { email: true },
+      })
+      .then((recipient) => {
+        if (!recipient?.email) return;
+        return EmailService.sendNotificationEmail({
+          to: recipient.email,
+          subject: `KaryoDesk: ${data.title}`,
+          title: data.title,
+          message: data.message,
+        });
+      })
+      .catch((err) => {
+        console.error("Failed to send notification email:", err);
+      });
 
     return notification;
   }

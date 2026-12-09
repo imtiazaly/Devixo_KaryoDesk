@@ -17,6 +17,15 @@ const envSchema = z.object({
     .min(32, "JWT_SECRET must be at least 32 characters long for security"),
   JWT_EXPIRES_IN: z.string().default("1d"),
   CLIENT_URL: z.string().default("http://localhost:5173"), // Frontend URL
+
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z
+    .string()
+    .optional()
+    .transform((val) => (val ? parseInt(val, 10) : 587)),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().default("KaryoDesk <noreply@karyodesk.app>"),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
