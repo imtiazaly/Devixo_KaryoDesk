@@ -16,6 +16,11 @@ import {
   Users,
   Activity,
   MessageSquare,
+  Search,
+  LayoutGrid,
+  Table2,
+  Pencil,
+  ExternalLink,
 } from "lucide-react";
 import { Header } from "../../components/layout/Header";
 import { ProjectCard } from "../../components/projects/ProjectCard";
@@ -76,6 +81,12 @@ export const Dashboard = () => {
   const queryClient = useQueryClient();
   const currentUser = useAppSelector((state) => state.auth.user);
   const orgName = currentUser?.organization?.name || "KaryoDesk Organization";
+
+  const [projectSearch, setProjectSearch] = useState("");
+  const [projectFilter, setProjectFilter] = useState<
+    "ALL" | "OWNED" | "SHARED"
+  >("ALL");
+  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
 
   const { openCreateProject } = useOutletContext<{
     openCreateProject: () => void;
@@ -230,9 +241,24 @@ export const Dashboard = () => {
 
   const projectCount = projects?.length || 0;
 
+  const filteredProjects = (projects || []).filter((project) => {
+    const q = projectSearch.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      project.name.toLowerCase().includes(q) ||
+      (project.description || "").toLowerCase().includes(q);
+
+    const isOwner = project.ownerId === currentUser?.id;
+    const matchesFilter =
+      projectFilter === "ALL" ||
+      (projectFilter === "OWNED" && isOwner) ||
+      (projectFilter === "SHARED" && !isOwner);
+
+    return matchesSearch && matchesFilter;
+  });
+
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#09090b]">
-      {/* Top Header */}
       {/* Top Header */}
       <Header
         title="Projects Dashboard"
@@ -677,23 +703,151 @@ export const Dashboard = () => {
               </div>
             )}
 
-            {/* Projects Grid */}
+            {/* Projects Section (Search, Filter, Grid & Data Table) */}
             {!isLoading && !isError && projects && projects.length > 0 && (
-              <div>
-                <div className="flex items-center justify-between mb-4">
+              <div className="space-y-4">
+                {/* Toolbar: Title + Search + Filter + View Toggle */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <h3 className="text-xs font-medium text-zinc-400 uppercase tracking-wider">
-                    All Projects ({projects.length})
+                    All Projects ({filteredProjects.length})
                   </h3>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {/* Search Input */}
+                    <div className="relative flex-1 sm:w-56">
+                      <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={projectSearch}
+                        onChange={(e) => setProjectSearch(e.target.value)}
+                        placeholder="Search projects..."
+                        className="w-full bg-[#121214] border border-[#27272a] rounded-lg pl-8 pr-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+
+                    {/* Ownership Filter */}
+                    <select
+                      value={projectFilter}
+                      onChange={(e) =>
+                        setProjectFilter(
+                          e.target.value as "ALL" | "OWNED" | "SHARED",
+                        )
+                      }
+                      className="bg-[#121214] border border-[#27272a] rounded-lg px-2.5 py-1.5 text-xs text-zinc-300 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                    >
+                      <option value="ALL">All Projects</option>
+                      <option value="OWNED">Owned by Me</option>
+                      <option value="SHARED">Shared with Me</option>
+                    </select>
+
+                    {/* Grid / Table Toggle */}
+                    <div className="flex items-center bg-[#121214] border border-[#27272a] rounded-lg p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setViewMode("grid")}
+                        title="Grid View"
+                        className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                          viewMode === "grid"
+                            ? "bg-indigo-600/20 text-indigo-300"
+                            : "text-zinc-500 hover:text-zinc-300"
+                        }`}
+                      >
+                        <LayoutGrid className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setViewMode("table")}
+                        title="Table View"
+                        className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                          viewMode === "table"
+                            ? "bg-indigo-600/20 text-indigo-300"
+                            : "text-zinc-500 hover:text-zinc-300"
+                        }`}
+                      >
+                        <Table2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {projects.map((project) => (
-                    <ProjectCard
-                      key={project.id}
-                      project={project}
-                      onEdit={(p) => setEditingProject(p)}
-                    />
-                  ))}
-                </div>
+
+                {/* Empty Filter State */}
+                {filteredProjects.length === 0 ? (
+                  <div className="bg-[#121214] border border-[#27272a] rounded-xl p-8 text-center">
+                    <p className="text-xs text-zinc-400">
+                      No projects match your search or filter.
+                    </p>
+                  </div>
+                ) : viewMode === "grid" ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {filteredProjects.map((project) => (
+                      <ProjectCard
+                        key={project.id}
+                        project={project}
+                        onEdit={(p) => setEditingProject(p)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  /* Data Table View */
+                  <div className="bg-[#121214] border border-[#27272a] rounded-xl overflow-x-auto">
+                    <table className="w-full min-w-[640px] text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-[#27272a] bg-[#0c0c0e] text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
+                          <th className="px-4 py-3">Project</th>
+                          <th className="px-4 py-3">Owner</th>
+                          <th className="px-4 py-3">Tasks</th>
+                          <th className="px-4 py-3">Members</th>
+                          <th className="px-4 py-3">Created</th>
+                          <th className="px-4 py-3 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#27272a]/50">
+                        {filteredProjects.map((project) => (
+                          <tr
+                            key={project.id}
+                            className="hover:bg-zinc-900/40 transition-colors"
+                          >
+                            <td className="px-4 py-3">
+                              <Link
+                                to={`/projects/${project.id}`}
+                                className="text-xs font-medium text-zinc-200 hover:text-indigo-300 flex items-center gap-1.5"
+                              >
+                                <span>{project.name}</span>
+                                <ExternalLink className="w-3 h-3 text-zinc-500" />
+                              </Link>
+                              {project.description && (
+                                <p className="text-[11px] text-zinc-500 truncate max-w-xs mt-0.5">
+                                  {project.description}
+                                </p>
+                              )}
+                            </td>
+                            <td className="px-4 py-3 text-xs text-zinc-400">
+                              {project.owner?.name || "—"}
+                            </td>
+                            <td className="px-4 py-3 text-xs font-mono text-zinc-300">
+                              {project._count?.tasks ?? 0}
+                            </td>
+                            <td className="px-4 py-3 text-xs font-mono text-zinc-300">
+                              {project._count?.members ?? 0}
+                            </td>
+                            <td className="px-4 py-3 text-[11px] font-mono text-zinc-500">
+                              {new Date(project.createdAt).toLocaleDateString()}
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <button
+                                onClick={() => setEditingProject(project)}
+                                className="p-1.5 text-zinc-400 hover:text-indigo-300 hover:bg-indigo-500/10 rounded-lg transition-colors cursor-pointer"
+                                title="Edit Project"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             )}
           </>

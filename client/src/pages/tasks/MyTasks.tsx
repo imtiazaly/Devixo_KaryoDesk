@@ -377,177 +377,179 @@ export const MyTasks = () => {
         </div>
 
         {/* ── Tasks Table ── */}
-        <div className="bg-[#121214] border border-[#27272a] rounded-xl overflow-hidden">
-          {/* Header */}
-          <div className="grid grid-cols-[1fr_150px_90px_110px_90px_70px] text-[10px] font-semibold text-zinc-500 uppercase tracking-wider px-4 py-2.5 border-b border-[#27272a] bg-[#0c0c0e]">
-            <span>Task</span>
-            <span>Project</span>
-            <span>Priority</span>
-            <span>Status</span>
-            <span>Due Date</span>
-            <span className="text-right">Actions</span>
-          </div>
-
-          {/* Loading */}
-          {isLoading && (
-            <div className="flex items-center justify-center gap-2 py-12 text-xs text-zinc-500">
-              <Loader2 className="w-4 h-4 animate-spin" /> Loading tasks...
+        <div className="bg-[#121214] border border-[#27272a] rounded-xl overflow-x-auto">
+          <div className="min-w-[680px]">
+            {/* Header */}
+            <div className="grid grid-cols-[1fr_150px_90px_110px_90px_70px] text-[10px] font-semibold text-zinc-500 uppercase tracking-wider px-4 py-2.5 border-b border-[#27272a] bg-[#0c0c0e]">
+              <span>Task</span>
+              <span>Project</span>
+              <span>Priority</span>
+              <span>Status</span>
+              <span>Due Date</span>
+              <span className="text-right">Actions</span>
             </div>
-          )}
 
-          {/* Empty */}
-          {!isLoading && tasks.length === 0 && (
-            <div className="py-12 text-center">
-              <CheckSquare className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
-              <p className="text-sm text-zinc-500">
-                {hasActiveFilter
-                  ? "No tasks match the selected filters."
-                  : "No tasks assigned to you yet."}
-              </p>
-              {hasActiveFilter && (
-                <button
-                  onClick={clearFilters}
-                  className="text-xs text-indigo-400 mt-1 hover:underline cursor-pointer"
-                >
-                  Clear filters
-                </button>
-              )}
-            </div>
-          )}
+            {/* Loading */}
+            {isLoading && (
+              <div className="flex items-center justify-center gap-2 py-12 text-xs text-zinc-500">
+                <Loader2 className="w-4 h-4 animate-spin" /> Loading tasks...
+              </div>
+            )}
 
-          {/* Rows */}
-          {tasks.map((task) => {
-            const isOverdue =
-              task.dueDate &&
-              task.status !== "DONE" &&
-              task.status !== "CANCELLED" &&
-              new Date(task.dueDate) < new Date();
-
-            return (
-              <div
-                key={task.id}
-                className="grid grid-cols-[1fr_150px_90px_110px_90px_70px] px-4 py-3 border-b border-[#27272a]/50 hover:bg-zinc-900/40 transition-colors items-center group"
-              >
-                {/* Title */}
-                <p className="text-xs text-zinc-200 truncate pr-3 font-medium">
-                  {task.title}
+            {/* Empty */}
+            {!isLoading && tasks.length === 0 && (
+              <div className="py-12 text-center">
+                <CheckSquare className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
+                <p className="text-sm text-zinc-500">
+                  {hasActiveFilter
+                    ? "No tasks match the selected filters."
+                    : "No tasks assigned to you yet."}
                 </p>
-
-                {/* Project Link */}
-                <Link
-                  to={`/projects/${task.projectId}`}
-                  className="text-[11px] text-zinc-400 hover:text-indigo-300 transition-colors truncate flex items-center gap-1"
-                  title="Open Project Board"
-                >
-                  <span className="truncate">
-                    {(task as any).project?.name || "Project"}
-                  </span>
-                  <ExternalLink className="w-2.5 h-2.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </Link>
-
-                {/* Priority */}
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${PRIORITY_DOT[task.priority]}`}
-                  />
-                  <span
-                    className={`text-[10px] font-mono ${PRIORITY_TEXT[task.priority]}`}
-                  >
-                    {task.priority}
-                  </span>
-                </div>
-
-                {/* Status */}
-                <span
-                  className={`text-[10px] font-mono px-2 py-0.5 rounded w-fit ${STATUS_STYLES[task.status]}`}
-                >
-                  {task.status.replace("_", " ")}
-                </span>
-
-                {/* Due Date */}
-                <span
-                  className={`text-[10px] font-mono ${isOverdue ? "text-rose-400" : "text-zinc-500"}`}
-                >
-                  {task.dueDate
-                    ? new Date(task.dueDate).toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "short",
-                      })
-                    : "—"}
-                </span>
-
-                {/* Actions (Edit & Delete) */}
-                <div className="flex items-center justify-end gap-1">
+                {hasActiveFilter && (
                   <button
-                    onClick={() => openEditModal(task)}
-                    className="p-1 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded transition-colors cursor-pointer"
-                    title="Edit Task"
+                    onClick={clearFilters}
+                    className="text-xs text-indigo-400 mt-1 hover:underline cursor-pointer"
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    Clear filters
                   </button>
-                  <button
-                    onClick={() => handleDeleteTask(task.id, task.title)}
-                    disabled={isDeletingId === task.id}
-                    className="p-1 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded transition-colors cursor-pointer disabled:opacity-50"
-                    title="Delete Task"
-                  >
-                    {isDeletingId === task.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Trash2 className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                </div>
+                )}
               </div>
-            );
-          })}
-        </div>
+            )}
 
-        {/* ── Pagination ── */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between pt-1">
-            <p className="text-[11px] text-zinc-600">
-              Page {page} of {totalPages}
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={!meta?.hasPrevPage}
-                className="flex items-center gap-1 px-3 py-1.5 text-xs bg-[#18181b] border border-[#27272a] rounded-lg text-zinc-400 hover:text-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" /> Prev
-              </button>
+            {/* Rows */}
+            {tasks.map((task) => {
+              const isOverdue =
+                task.dueDate &&
+                task.status !== "DONE" &&
+                task.status !== "CANCELLED" &&
+                new Date(task.dueDate) < new Date();
 
-              <div className="flex items-center gap-1">
-                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                  const pageNum =
-                    Math.max(1, Math.min(page - 2, totalPages - 4)) + i;
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => setPage(pageNum)}
-                      className={`w-7 h-7 text-xs rounded-lg transition-colors cursor-pointer ${
-                        page === pageNum
-                          ? "bg-indigo-600 text-white"
-                          : "bg-[#18181b] border border-[#27272a] text-zinc-400 hover:text-zinc-200"
-                      }`}
+              return (
+                <div
+                  key={task.id}
+                  className="grid grid-cols-[1fr_150px_90px_110px_90px_70px] px-4 py-3 border-b border-[#27272a]/50 hover:bg-zinc-900/40 transition-colors items-center group"
+                >
+                  {/* Title */}
+                  <p className="text-xs text-zinc-200 truncate pr-3 font-medium">
+                    {task.title}
+                  </p>
+
+                  {/* Project Link */}
+                  <Link
+                    to={`/projects/${task.projectId}`}
+                    className="text-[11px] text-zinc-400 hover:text-indigo-300 transition-colors truncate flex items-center gap-1"
+                    title="Open Project Board"
+                  >
+                    <span className="truncate">
+                      {(task as any).project?.name || "Project"}
+                    </span>
+                    <ExternalLink className="w-2.5 h-2.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </Link>
+
+                  {/* Priority */}
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${PRIORITY_DOT[task.priority]}`}
+                    />
+                    <span
+                      className={`text-[10px] font-mono ${PRIORITY_TEXT[task.priority]}`}
                     >
-                      {pageNum}
-                    </button>
-                  );
-                })}
-              </div>
+                      {task.priority}
+                    </span>
+                  </div>
 
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={!meta?.hasNextPage}
-                className="flex items-center gap-1 px-3 py-1.5 text-xs bg-[#18181b] border border-[#27272a] rounded-lg text-zinc-400 hover:text-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-              >
-                Next <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
+                  {/* Status */}
+                  <span
+                    className={`text-[10px] font-mono px-2 py-0.5 rounded w-fit ${STATUS_STYLES[task.status]}`}
+                  >
+                    {task.status.replace("_", " ")}
+                  </span>
+
+                  {/* Due Date */}
+                  <span
+                    className={`text-[10px] font-mono ${isOverdue ? "text-rose-400" : "text-zinc-500"}`}
+                  >
+                    {task.dueDate
+                      ? new Date(task.dueDate).toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                        })
+                      : "—"}
+                  </span>
+
+                  {/* Actions (Edit & Delete) */}
+                  <div className="flex items-center justify-end gap-1">
+                    <button
+                      onClick={() => openEditModal(task)}
+                      className="p-1 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded transition-colors cursor-pointer"
+                      title="Edit Task"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteTask(task.id, task.title)}
+                      disabled={isDeletingId === task.id}
+                      className="p-1 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded transition-colors cursor-pointer disabled:opacity-50"
+                      title="Delete Task"
+                    >
+                      {isDeletingId === task.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        )}
+
+          {/* ── Pagination ── */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-1">
+              <p className="text-[11px] text-zinc-600">
+                Page {page} of {totalPages}
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={!meta?.hasPrevPage}
+                  className="flex items-center gap-1 px-3 py-1.5 text-xs bg-[#18181b] border border-[#27272a] rounded-lg text-zinc-400 hover:text-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" /> Prev
+                </button>
+
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    const pageNum =
+                      Math.max(1, Math.min(page - 2, totalPages - 4)) + i;
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => setPage(pageNum)}
+                        className={`w-7 h-7 text-xs rounded-lg transition-colors cursor-pointer ${
+                          page === pageNum
+                            ? "bg-indigo-600 text-white"
+                            : "bg-[#18181b] border border-[#27272a] text-zinc-400 hover:text-zinc-200"
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={!meta?.hasNextPage}
+                  className="flex items-center gap-1 px-3 py-1.5 text-xs bg-[#18181b] border border-[#27272a] rounded-lg text-zinc-400 hover:text-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                >
+                  Next <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* ── Modal: CREATE TASK ── */}
