@@ -268,4 +268,145 @@ export class OrganizationService {
 
     return result;
   }
+
+  // 5. Active workspace ke Dashboard Statistics aur Recent Activity fetch karo
+  static async getDashboardSummary(organizationId?: string | null) {
+    if (!organizationId) {
+      return {
+        stats: {
+          totalProjects: 0,
+          totalTasks: 0,
+          todoTasks: 0,
+          inProgressTasks: 0,
+          doneTasks: 0,
+          overdueTasks: 0,
+          totalMembers: 0,
+        },
+        recentActivity: [],
+      };
+    }
+
+    const [
+      totalProjects,
+      totalMembers,
+      taskGroups,
+      overdueTasks,
+      recentTasks,
+      recentComments,
+    ] = await Promise.all([
+      prisma.project.count({
+        where: { organizationId, isDeleted: false },
+      }),
+      prisma.userOrganizationMembership.count({
+        where: { organizationId, status: MembershipStatus.ACCEPTED },
+      }),
+      prisma.task.groupBy({
+        by: ["status"],
+        where: {
+          isDeleted: false,
+          project: { organizationId, isDeleted: false },
+        },
+        _count: { _all: true },
+      }),
+      prisma.task.count({
+        where: {
+          isDeleted: false,
+          status: { notIn: ["DONE", "CANCELLED"] },
+          dueDate: { lt: new Date() },
+          project: { organizationId, isDeleted: false },
+        },
+      }),
+      prisma.task.findMany({
+        where: {
+          isDeleted: false,
+          project: { organizationId, isDeleted: false },
+        },
+        orderBy: { updatedAt: "desc" },
+        take: 6,
+        select: {
+          id: true,
+          title: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+          projectId: true,
+          project: { select: { name: true } },
+          creator: { select: { name: true } },
+          assignee: { select: { name: true } },
+        },
+      }),
+      prisma.comment.findMany({
+        where: {
+          task: {
+            isDeleted: false,
+            project: { organizationId, isDeleted: false },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 6,
+        select: {
+          id: true,
+          content: true,
+          createdAt: true,
+          user: { select: { name: true } },
+          task: { select: { id: true, title: true, projectId: true } },
+        },
+      }),
+    ]);
+
+    const statusCounts = taskGroups.reduce(
+      (acc, g) => {
+        acc[g.status] = g._count._all;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
+
+    const todoTasks = statusCounts.TODO || 0;
+    const inProgressTasks = statusCounts.IN_PROGRESS || 0;
+    const doneTasks = statusCounts.DONE || 0;
+    const cancelledTasks = statusCounts.CANCELLED || 0;
+
+    const taskActivities = recentTasks.map((t) => ({
+      id: `task-${t.id}`,
+      type: "TASK" as const,
+      title: t.title,
+      actor: t.assignee?.name || t.creator.name,
+      projectName: t.project.name,
+      projectId: t.projectId,
+      status: t.status,
+      timestamp: t.updatedAt,
+    }));
+
+    const commentActivities = recentComments.map((c) => ({
+      id: `comment-${c.id}`,
+      type: "COMMENT" as const,
+      title: `Commented on "${c.task.title}"`,
+      actor: c.user.name,
+      projectName: c.content.slice(0, 60),
+      projectId: c.task.projectId,
+      status: null,
+      timestamp: c.createdAt,
+    }));
+
+    const recentActivity = [...taskActivities, ...commentActivities]
+      .sort(
+        (a, b) =>
+          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+      )
+      .slice(0, 8);
+
+    return {
+      stats: {
+        totalProjects,
+        totalTasks: todoTasks + inProgressTasks + doneTasks + cancelledTasks,
+        todoTasks,
+        inProgressTasks,
+        doneTasks,
+        overdueTasks,
+        totalMembers,
+      },
+      recentActivity,
+    };
+  }
 }

@@ -9,6 +9,9 @@ router.use(authenticate);
 // GET /api/v1/organizations/mine
 router.get("/mine", OrganizationController.getMyOrganizations);
 
+// GET /api/v1/organizations/dashboard-summary
+router.get("/dashboard-summary", OrganizationController.getDashboardSummary);
+
 // GET /api/v1/organizations/invitations (User's pending invitations)
 router.get("/invitations", OrganizationController.getPendingInvitations);
 

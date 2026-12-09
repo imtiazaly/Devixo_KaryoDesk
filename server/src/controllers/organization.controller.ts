@@ -107,4 +107,22 @@ export class OrganizationController {
         );
     },
   );
+
+  // GET /organizations/dashboard-summary
+  static getDashboardSummary = asyncHandler(
+    async (req: Request, res: Response) => {
+      const summary = await OrganizationService.getDashboardSummary(
+        req.user!.organizationId,
+      );
+      res
+        .status(200)
+        .json(
+          new ApiResponse(
+            200,
+            summary,
+            "Dashboard summary retrieved successfully",
+          ),
+        );
+    },
+  );
 }
