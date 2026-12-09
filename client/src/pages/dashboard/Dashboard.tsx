@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, Link } from "react-router-dom";
 import {
   Plus,
   FolderKanban,
@@ -10,6 +10,12 @@ import {
   Loader2,
   X,
   MailCheck,
+  CheckSquare,
+  Clock,
+  AlertTriangle,
+  Users,
+  Activity,
+  MessageSquare,
 } from "lucide-react";
 import { Header } from "../../components/layout/Header";
 import { ProjectCard } from "../../components/projects/ProjectCard";
@@ -32,6 +38,30 @@ interface OrgItem {
   role: string;
   membersCount: number;
   projectsCount: number;
+}
+
+interface ActivityItem {
+  id: string;
+  type: "TASK" | "COMMENT";
+  title: string;
+  actor: string;
+  projectName: string;
+  projectId: string;
+  status: string | null;
+  timestamp: string;
+}
+
+interface DashboardSummary {
+  stats: {
+    totalProjects: number;
+    totalTasks: number;
+    todoTasks: number;
+    inProgressTasks: number;
+    doneTasks: number;
+    overdueTasks: number;
+    totalMembers: number;
+  };
+  recentActivity: ActivityItem[];
 }
 
 export const Dashboard = () => {
@@ -102,6 +132,18 @@ export const Dashboard = () => {
     },
   });
 
+  // 4. Fetch Dashboard Statistics & Recent Activity
+  const { data: summary } = useQuery<DashboardSummary>({
+    queryKey: ["dashboard-summary", currentUser?.organizationId],
+    queryFn: async () => {
+      const res = await apiClient.get<ApiResponse<DashboardSummary>>(
+        "/organizations/dashboard-summary",
+      );
+      return res.data.data;
+    },
+    enabled: !!currentUser?.organizationId,
+  });
+
   const hasNoWorkspace =
     !currentUser?.organizationId || (!isOrgsLoading && myOrgs.length === 0);
 
@@ -119,6 +161,7 @@ export const Dashboard = () => {
       if (vars.action === "ACCEPT") {
         toast.success(res.data.message || "Invitation accepted!");
         queryClient.invalidateQueries({ queryKey: ["my-organizations"] });
+        queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
       } else {
         toast.info("Invitation declined.");
       }
@@ -147,6 +190,7 @@ export const Dashboard = () => {
       queryClient.invalidateQueries({ queryKey: ["organization-members"] });
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
       queryClient.invalidateQueries({ queryKey: ["my-organizations"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
 
       setIsSwitcherOpen(false);
       toast.success(
@@ -453,6 +497,134 @@ export const Dashboard = () => {
                 </div>
               )}
             </div>
+
+            {/* ── Statistics Cards ── */}
+            {summary && (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="bg-[#121214] border border-[#27272a] rounded-xl p-4 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                    <FolderKanban className="w-5 h-5 text-indigo-400" />
+                  </div>
+                  <div>
+                    <p className="text-xl font-bold text-zinc-100">
+                      {summary.stats.totalProjects}
+                    </p>
+                    <p className="text-[11px] text-zinc-400">Total Projects</p>
+                  </div>
+                </div>
+
+                <div className="bg-[#121214] border border-[#27272a] rounded-xl p-4 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                    <Clock className="w-5 h-5 text-amber-400" />
+                  </div>
+                  <div>
+                    <p className="text-xl font-bold text-amber-400">
+                      {summary.stats.inProgressTasks}
+                    </p>
+                    <p className="text-[11px] text-zinc-400">
+                      In Progress ({summary.stats.totalTasks} total)
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-[#121214] border border-[#27272a] rounded-xl p-4 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                    <CheckSquare className="w-5 h-5 text-emerald-400" />
+                  </div>
+                  <div>
+                    <p className="text-xl font-bold text-emerald-400">
+                      {summary.stats.doneTasks}
+                    </p>
+                    <p className="text-[11px] text-zinc-400">Completed Tasks</p>
+                  </div>
+                </div>
+
+                <div className="bg-[#121214] border border-[#27272a] rounded-xl p-4 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center shrink-0">
+                    {summary.stats.overdueTasks > 0 ? (
+                      <AlertTriangle className="w-5 h-5 text-rose-400" />
+                    ) : (
+                      <Users className="w-5 h-5 text-sky-400" />
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-xl font-bold text-zinc-100">
+                      {summary.stats.overdueTasks > 0
+                        ? summary.stats.overdueTasks
+                        : summary.stats.totalMembers}
+                    </p>
+                    <p className="text-[11px] text-zinc-400">
+                      {summary.stats.overdueTasks > 0
+                        ? `Overdue Tasks • ${summary.stats.totalMembers} Members`
+                        : "Team Members"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ── Recent Activity Feed ── */}
+            {summary && (
+              <div className="bg-[#121214] border border-[#27272a] rounded-xl p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-indigo-400" />
+                    <h3 className="text-xs font-semibold text-zinc-200 uppercase tracking-wider">
+                      Recent Activity
+                    </h3>
+                  </div>
+                  <span className="text-[11px] text-zinc-500">
+                    Latest {summary.recentActivity.length} updates
+                  </span>
+                </div>
+
+                {summary.recentActivity.length === 0 ? (
+                  <p className="text-xs text-zinc-500 py-4 text-center">
+                    No recent activity in this workspace yet.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[#27272a]/60">
+                    {summary.recentActivity.map((item) => (
+                      <Link
+                        key={item.id}
+                        to={`/projects/${item.projectId}`}
+                        className="flex items-center justify-between gap-3 py-2.5 px-2 -mx-2 rounded-lg hover:bg-zinc-900/50 transition-colors"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {item.type === "COMMENT" ? (
+                            <MessageSquare className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                          ) : (
+                            <CheckSquare className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                          )}
+                          <div className="min-w-0">
+                            <p className="text-xs text-zinc-200 truncate">
+                              <span className="font-medium text-white">
+                                {item.actor}
+                              </span>{" "}
+                              — {item.title}
+                            </p>
+                            <p className="text-[11px] text-zinc-500 truncate">
+                              {item.projectName}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          {item.status && (
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
+                              {item.status.replace("_", " ")}
+                            </span>
+                          )}
+                          <span className="text-[10px] text-zinc-500 font-mono">
+                            {new Date(item.timestamp).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Loading Skeletons */}
             {isLoading && (
