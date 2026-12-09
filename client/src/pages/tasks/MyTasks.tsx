@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Header } from "../../components/layout/Header";
 import { apiClient } from "../../api/axios";
@@ -23,6 +23,7 @@ import {
   Trash2,
   X,
   ExternalLink,
+  Search,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -60,6 +61,9 @@ export const MyTasks = () => {
   const [priorityFilter, setPriorityFilter] = useState<Priority | "">("");
   const [page, setPage] = useState(1);
 
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
   // CRUD Modals State
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -82,6 +86,14 @@ export const MyTasks = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
   // 1. Fetch User's Projects for task creation
   const { data: userProjects = [] } = useQuery<Project[]>({
     queryKey: ["projects"],
@@ -99,11 +111,19 @@ export const MyTasks = () => {
     params.set("page", String(page));
     if (statusFilter) params.set("status", statusFilter);
     if (priorityFilter) params.set("priority", priorityFilter);
+    if (debouncedSearch) params.set("search", debouncedSearch);
     return params.toString();
   };
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["my-tasks", user?.id, statusFilter, priorityFilter, page],
+    queryKey: [
+      "my-tasks",
+      user?.id,
+      statusFilter,
+      priorityFilter,
+      debouncedSearch,
+      page,
+    ],
     queryFn: async () => {
       const res = await apiClient.get<ApiResponse<Task[]>>(
         `/tasks?${buildQuery()}`,
@@ -156,9 +176,12 @@ export const MyTasks = () => {
   const clearFilters = () => {
     setStatusFilter("");
     setPriorityFilter("");
+    setSearchInput("");
+    setDebouncedSearch("");
     setPage(1);
   };
-  const hasActiveFilter = !!statusFilter || !!priorityFilter;
+  const hasActiveFilter =
+    !!statusFilter || !!priorityFilter || !!debouncedSearch;
 
   // ─── CRUD Action Handlers ──────────────────────────────────────
   const handleCreateTask = async (e: React.FormEvent) => {
@@ -326,6 +349,17 @@ export const MyTasks = () => {
           <div className="flex items-center gap-1.5 text-xs text-zinc-500">
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filters:</span>
+          </div>
+
+          <div className="relative flex-1 min-w-[180px] max-w-xs">
+            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search tasks..."
+              className="w-full bg-[#18181b] border border-[#27272a] rounded-lg pl-8 pr-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+            />
           </div>
 
           <select
