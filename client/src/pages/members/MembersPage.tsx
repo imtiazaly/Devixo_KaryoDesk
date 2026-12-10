@@ -94,7 +94,7 @@ export const MembersPage = () => {
   const updateRoleMutation = useMutation({
     mutationFn: ({ userId, role }: { userId: string; role: Role }) =>
       apiClient.patch(`/users/members/${userId}/role`, { role }),
-    onSuccess: (res, vars) => {
+    onSuccess: (_res, vars) => {
       toast.success(
         `Role updated to ${vars.role === "ADMIN" ? "Administrator" : "Member"}!`,
       );
