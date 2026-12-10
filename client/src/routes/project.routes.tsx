@@ -5,6 +5,7 @@ import { MyTasks } from "../pages/tasks/MyTasks";
 import { InboxPage } from "../pages/notifications/InboxPage";
 import { MembersPage } from "../pages/members/MembersPage";
 import { SettingsPage } from "../pages/settings/SettingsPage";
+import { AdminDashboard } from "../pages/admin/AdminDashboard";
 
 export const projectRoutes: RouteObject[] = [
   { path: "/", element: <Dashboard /> },
@@ -13,4 +14,5 @@ export const projectRoutes: RouteObject[] = [
   { path: "/inbox", element: <InboxPage /> },
   { path: "/members", element: <MembersPage /> },
   { path: "/settings", element: <SettingsPage /> },
+  { path: "/admin", element: <AdminDashboard /> },
 ];
