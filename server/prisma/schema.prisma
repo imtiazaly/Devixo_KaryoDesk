@@ -49,11 +49,17 @@ enum NotificationType {
   WORKSPACE_INVITATION
 }
 
+enum PlanType {
+  FREE
+  PRO
+}
+
 model Organization {
   id        String    @id @default(uuid())
   name      String
   slug      String    @unique
   ownerId   String?
+  plan      PlanType  @default(FREE)
   owner     User?     @relation("OrganizationOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -61,6 +67,7 @@ model Organization {
   users       User[]
   projects    Project[]
   memberships UserOrganizationMembership[]
+  payments    PaymentTransaction[]
 
   @@index([ownerId])
   @@map("organizations")
@@ -220,4 +227,21 @@ model UserOrganizationMembership {
   @@index([organizationId])
   @@index([status])
   @@map("user_organization_memberships")
+}
+
+model PaymentTransaction {
+  id             String   @id @default(uuid())
+  amount         Int      // USD cents mein e.g. 2900 = $29.00
+  currency       String   @default("USD")
+  plan           PlanType @default(PRO)
+  cardLast4      String
+  status         String   @default("SUCCEEDED")
+  createdAt      DateTime @default(now())
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  paidById       String
+
+  @@index([organizationId])
+  @@map("payment_transactions")
 }
