@@ -12,6 +12,7 @@ import {
   PanelLeftClose,
   Building2,
   Settings,
+  Shield,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { logout } from "../../store/slices/authSlice";
@@ -238,6 +239,17 @@ export const Sidebar = ({ onOpenCreateProject }: SidebarProps) => {
                 <Users className="w-4 h-4" />
                 <span>Team Members</span>
               </NavLink>
+
+              {user?.role === "ADMIN" && (
+                <NavLink
+                  to="/admin"
+                  onClick={handleNavClick}
+                  className={navLinkClass}
+                >
+                  <Shield className="w-4 h-4 text-amber-400" />
+                  <span>Admin Dashboard</span>
+                </NavLink>
+              )}
 
               <button
                 onClick={() => {
