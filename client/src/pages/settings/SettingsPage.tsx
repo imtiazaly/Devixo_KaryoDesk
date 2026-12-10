@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Header } from "../../components/layout/Header";
 import { apiClient, getAssetUrl } from "../../api/axios";
 import { useAppSelector, useAppDispatch } from "../../store";
@@ -15,10 +15,12 @@ import {
   Shield,
   Info,
   Camera,
+  CreditCard,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 
-type SettingsTab = "profile" | "security" | "workspace";
+type SettingsTab = "profile" | "security" | "workspace" | "billing";
 
 const TAB_CONFIG: { id: SettingsTab; label: string; icon: React.ReactNode }[] =
   [
@@ -32,6 +34,11 @@ const TAB_CONFIG: { id: SettingsTab; label: string; icon: React.ReactNode }[] =
       id: "workspace",
       label: "Workspace",
       icon: <Building2 className="w-4 h-4" />,
+    },
+    {
+      id: "billing",
+      label: "Billing & Plan",
+      icon: <CreditCard className="w-4 h-4" />,
     },
   ];
 
@@ -55,6 +62,49 @@ export const SettingsPage = () => {
 
   // ── Workspace Tab State ──
   const [orgName, setOrgName] = useState(currentUser?.organization?.name || "");
+
+  const queryClient = useQueryClient();
+
+  // ── Billing Tab State ──
+  const [cardNumber, setCardNumber] = useState("4242 4242 4242 4242");
+  const [expiry, setExpiry] = useState("12/28");
+  const [cvc, setCvc] = useState("424");
+
+  const { data: billingData, isLoading: isBillingLoading } = useQuery<{
+    plan: "FREE" | "PRO";
+    transactions: {
+      id: string;
+      amount: number;
+      currency: string;
+      plan: "FREE" | "PRO";
+      cardLast4: string;
+      status: string;
+      createdAt: string;
+    }[];
+  }>({
+    queryKey: ["workspace-billing", currentUser?.organizationId],
+    queryFn: async () => {
+      const res = await apiClient.get("/organizations/billing");
+      return res.data.data;
+    },
+    enabled: activeTab === "billing" && !!currentUser?.organizationId,
+  });
+
+  const upgradeMutation = useMutation({
+    mutationFn: () =>
+      apiClient.post("/organizations/upgrade-plan", {
+        cardNumber,
+        expiry,
+        cvc,
+      }),
+    onSuccess: () => {
+      toast.success("Workspace upgraded to PRO plan!");
+      queryClient.invalidateQueries({ queryKey: ["workspace-billing"] });
+    },
+    onError: (err: any) => {
+      toast.error(err.response?.data?.message || "Payment failed");
+    },
+  });
 
   // Password strength check
   const getPasswordStrength = (pwd: string) => {
@@ -663,6 +713,177 @@ export const SettingsPage = () => {
                   </div>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* ════════════════════════════════════ */}
+          {/* TAB 4: BILLING & PLAN (MOCK CHECKOUT) */}
+          {/* ════════════════════════════════════ */}
+          {activeTab === "billing" && (
+            <div className="space-y-4">
+              {/* Current Plan Banner */}
+              <div className="bg-[#121214] border border-[#27272a] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-zinc-100">
+                      Current Workspace Plan
+                    </h3>
+                    <span
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
+                        billingData?.plan === "PRO"
+                          ? "bg-indigo-500/15 text-indigo-300 border-indigo-500/30"
+                          : "bg-zinc-800 text-zinc-400 border-zinc-700"
+                      }`}
+                    >
+                      {isBillingLoading ? "..." : billingData?.plan || "FREE"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-zinc-500 mt-1">
+                    {billingData?.plan === "PRO"
+                      ? "Your workspace has unlimited projects, priority support, and advanced analytics."
+                      : "Upgrade to KaryoDesk PRO ($29/mo) for unlimited projects and priority features."}
+                  </p>
+                </div>
+              </div>
+
+              {/* Mock Checkout Form (Only when FREE and Admin) */}
+              {billingData?.plan !== "PRO" && (
+                <div className="bg-[#121214] border border-indigo-500/30 rounded-xl p-5">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Sparkles className="w-4 h-4 text-indigo-400" />
+                    <h3 className="text-sm font-semibold text-zinc-100">
+                      Upgrade to KaryoDesk PRO — $29.00/mo
+                    </h3>
+                  </div>
+                  <p className="text-xs text-zinc-500 mb-4">
+                    Demo/Mock payment flow — pre-filled test card is ready to
+                    submit.
+                  </p>
+
+                  {!isAdmin ? (
+                    <p className="text-xs text-amber-400">
+                      Only workspace administrators can upgrade the billing
+                      plan.
+                    </p>
+                  ) : (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        upgradeMutation.mutate();
+                      }}
+                      className="space-y-3 max-w-md"
+                    >
+                      <div>
+                        <label className="block text-xs font-medium text-zinc-400 mb-1">
+                          Card Number (16 digits)
+                        </label>
+                        <input
+                          type="text"
+                          value={cardNumber}
+                          onChange={(e) => setCardNumber(e.target.value)}
+                          placeholder="4242 4242 4242 4242"
+                          required
+                          className="w-full bg-[#18181b] border border-[#27272a] rounded-lg px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-indigo-500"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-medium text-zinc-400 mb-1">
+                            Expiry (MM/YY)
+                          </label>
+                          <input
+                            type="text"
+                            value={expiry}
+                            onChange={(e) => setExpiry(e.target.value)}
+                            placeholder="12/28"
+                            required
+                            className="w-full bg-[#18181b] border border-[#27272a] rounded-lg px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-indigo-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-zinc-400 mb-1">
+                            CVC
+                          </label>
+                          <input
+                            type="text"
+                            value={cvc}
+                            onChange={(e) => setCvc(e.target.value)}
+                            placeholder="424"
+                            required
+                            className="w-full bg-[#18181b] border border-[#27272a] rounded-lg px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-indigo-500"
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={upgradeMutation.isPending}
+                        className="mt-2 flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                      >
+                        {upgradeMutation.isPending ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <CreditCard className="w-3.5 h-3.5" />
+                        )}
+                        <span>Pay $29.00 & Upgrade to PRO</span>
+                      </button>
+                    </form>
+                  )}
+                </div>
+              )}
+
+              {/* Payment History Table */}
+              <div className="bg-[#121214] border border-[#27272a] rounded-xl overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#27272a]">
+                  <h3 className="text-xs font-semibold text-zinc-200 uppercase tracking-wider">
+                    Payment History
+                  </h3>
+                </div>
+
+                {!billingData?.transactions?.length ? (
+                  <p className="text-xs text-zinc-500 p-6 text-center">
+                    No payment transactions yet.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[480px] text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-[#27272a] bg-[#0c0c0e] text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
+                          <th className="px-4 py-2.5">Date</th>
+                          <th className="px-4 py-2.5">Plan</th>
+                          <th className="px-4 py-2.5">Card</th>
+                          <th className="px-4 py-2.5">Amount</th>
+                          <th className="px-4 py-2.5">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#27272a]/50">
+                        {billingData.transactions.map((tx) => (
+                          <tr key={tx.id} className="text-xs">
+                            <td className="px-4 py-2.5 font-mono text-[11px] text-zinc-400">
+                              {new Date(tx.createdAt).toLocaleDateString()}
+                            </td>
+                            <td className="px-4 py-2.5 font-mono text-indigo-300">
+                              {tx.plan}
+                            </td>
+                            <td className="px-4 py-2.5 font-mono text-zinc-400">
+                              •••• {tx.cardLast4}
+                            </td>
+                            <td className="px-4 py-2.5 font-mono text-zinc-200">
+                              ${(tx.amount / 100).toFixed(2)} {tx.currency}
+                            </td>
+                            <td className="px-4 py-2.5">
+                              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                {tx.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
