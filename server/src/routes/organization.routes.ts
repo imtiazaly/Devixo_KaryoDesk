@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { OrganizationController } from "../controllers/organization.controller.js";
-import { authenticate } from "../middlewares/auth.middleware.js";
+import { authenticate, authorize } from "../middlewares/auth.middleware.js";
+import { Role } from "@prisma/client";
 
 const router = Router();
 
@@ -11,6 +12,18 @@ router.get("/mine", OrganizationController.getMyOrganizations);
 
 // GET /api/v1/organizations/dashboard-summary
 router.get("/dashboard-summary", OrganizationController.getDashboardSummary);
+
+// Admin Dashboard routes (ADMIN role only)
+router.get(
+  "/admin-overview",
+  authorize(Role.ADMIN),
+  OrganizationController.getAdminOverview,
+);
+router.patch(
+  "/admin/users/:userId/toggle-status",
+  authorize(Role.ADMIN),
+  OrganizationController.toggleMemberStatus,
+);
 
 // GET /api/v1/organizations/invitations (User's pending invitations)
 router.get("/invitations", OrganizationController.getPendingInvitations);

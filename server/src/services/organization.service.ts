@@ -409,4 +409,170 @@ export class OrganizationService {
       recentActivity,
     };
   }
+
+  // 6. Admin Overview (Sirf ADMIN ke liye workspace-wide analytics)
+  static async getAdminOverview(organizationId?: string | null) {
+    if (!organizationId) {
+      throw new ApiError(400, "No active workspace selected");
+    }
+
+    const [
+      org,
+      memberships,
+      pendingInvitations,
+      projects,
+      totalTasks,
+      completedTasks,
+    ] = await Promise.all([
+      prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          ownerId: true,
+          createdAt: true,
+        },
+      }),
+      prisma.userOrganizationMembership.findMany({
+        where: { organizationId, status: MembershipStatus.ACCEPTED },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              isActive: true,
+              createdAt: true,
+              _count: {
+                select: {
+                  assignedTasks: {
+                    where: {
+                      isDeleted: false,
+                      project: { organizationId, isDeleted: false },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        orderBy: { joinedAt: "asc" },
+      }),
+      prisma.userOrganizationMembership.count({
+        where: { organizationId, status: MembershipStatus.PENDING },
+      }),
+      prisma.project.findMany({
+        where: { organizationId, isDeleted: false },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          name: true,
+          createdAt: true,
+          owner: { select: { name: true } },
+          _count: {
+            select: {
+              tasks: { where: { isDeleted: false } },
+              members: true,
+            },
+          },
+        },
+      }),
+      prisma.task.count({
+        where: {
+          isDeleted: false,
+          project: { organizationId, isDeleted: false },
+        },
+      }),
+      prisma.task.count({
+        where: {
+          isDeleted: false,
+          status: "DONE",
+          project: { organizationId, isDeleted: false },
+        },
+      }),
+    ]);
+
+    const users = memberships.map((m) => ({
+      id: m.user.id,
+      name: m.user.name,
+      email: m.user.email,
+      role: m.role,
+      isActive: m.user.isActive,
+      isOwner: org?.ownerId === m.user.id,
+      assignedTasks: m.user._count.assignedTasks,
+      joinedAt: m.joinedAt,
+    }));
+
+    const activeUsers = users.filter((u) => u.isActive).length;
+
+    return {
+      organization: org,
+      overview: {
+        totalUsers: users.length,
+        activeUsers,
+        inactiveUsers: users.length - activeUsers,
+        pendingInvitations,
+        totalProjects: projects.length,
+        totalTasks,
+        completedTasks,
+      },
+      users,
+      projects: projects.map((p) => ({
+        id: p.id,
+        name: p.name,
+        ownerName: p.owner.name,
+        tasksCount: p._count.tasks,
+        membersCount: p._count.members,
+        createdAt: p.createdAt,
+      })),
+    };
+  }
+
+  // 7. Admin: User account Active / Inactive toggle karein
+  static async toggleMemberStatus(
+    organizationId: string | null | undefined,
+    adminId: string,
+    targetUserId: string,
+  ) {
+    if (!organizationId) {
+      throw new ApiError(400, "No active workspace selected");
+    }
+    if (adminId === targetUserId) {
+      throw new ApiError(400, "You cannot deactivate your own account");
+    }
+
+    const org = await prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { ownerId: true },
+    });
+    if (org?.ownerId === targetUserId) {
+      throw new ApiError(400, "Organization owner cannot be deactivated");
+    }
+
+    const membership = await prisma.userOrganizationMembership.findUnique({
+      where: {
+        userId_organizationId: { userId: targetUserId, organizationId },
+      },
+    });
+    if (!membership || membership.status !== MembershipStatus.ACCEPTED) {
+      throw new ApiError(404, "Member not found in this organization");
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: targetUserId },
+      select: { id: true, isActive: true, name: true },
+    });
+    if (!user) {
+      throw new ApiError(404, "User not found");
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: targetUserId },
+      data: { isActive: !user.isActive },
+      select: { id: true, name: true, isActive: true },
+    });
+
+    return updated;
+  }
 }

@@ -125,4 +125,39 @@ export class OrganizationController {
         );
     },
   );
+
+  // GET /organizations/admin-overview (Admin only)
+  static getAdminOverview = asyncHandler(
+    async (req: Request, res: Response) => {
+      const data = await OrganizationService.getAdminOverview(
+        req.user!.organizationId,
+      );
+      res
+        .status(200)
+        .json(
+          new ApiResponse(200, data, "Admin overview retrieved successfully"),
+        );
+    },
+  );
+
+  // PATCH /organizations/admin/users/:userId/toggle-status (Admin only)
+  static toggleMemberStatus = asyncHandler(
+    async (req: Request, res: Response) => {
+      const userId = req.params.userId as string;
+      const updated = await OrganizationService.toggleMemberStatus(
+        req.user!.organizationId,
+        req.user!.id,
+        userId,
+      );
+      res
+        .status(200)
+        .json(
+          new ApiResponse(
+            200,
+            updated,
+            `User ${updated.isActive ? "activated" : "deactivated"} successfully`,
+          ),
+        );
+    },
+  );
 }
