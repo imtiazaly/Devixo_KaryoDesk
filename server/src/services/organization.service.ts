@@ -575,4 +575,89 @@ export class OrganizationService {
 
     return updated;
   }
+
+  // 8. Billing & Plan details fetch karo
+  static async getBillingInfo(organizationId?: string | null) {
+    if (!organizationId) {
+      throw new ApiError(400, "No active workspace selected");
+    }
+
+    const [org, transactions] = await Promise.all([
+      prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: { id: true, name: true, plan: true },
+      }),
+      prisma.paymentTransaction.findMany({
+        where: { organizationId },
+        orderBy: { createdAt: "desc" },
+        take: 10,
+      }),
+    ]);
+
+    if (!org) {
+      throw new ApiError(404, "Organization not found");
+    }
+
+    return {
+      plan: org.plan,
+      transactions,
+    };
+  }
+
+  // 9. Mock Payment Flow: Workspace ko PRO plan par upgrade karein (Admin only)
+  static async upgradePlanMock(
+    organizationId: string | null | undefined,
+    userId: string,
+    input: { cardNumber: string; expiry: string; cvc: string },
+  ) {
+    if (!organizationId) {
+      throw new ApiError(400, "No active workspace selected");
+    }
+
+    const digits = (input.cardNumber || "").replace(/\s+/g, "");
+    if (!/^\d{16}$/.test(digits)) {
+      throw new ApiError(400, "Card number must be 16 digits");
+    }
+    if (!/^\d{2}\/\d{2}$/.test(input.expiry || "")) {
+      throw new ApiError(400, "Expiry must be in MM/YY format");
+    }
+    if (!/^\d{3,4}$/.test(input.cvc || "")) {
+      throw new ApiError(400, "CVC must be 3 or 4 digits");
+    }
+
+    const org = await prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { id: true, plan: true },
+    });
+    if (!org) {
+      throw new ApiError(404, "Organization not found");
+    }
+    if (org.plan === "PRO") {
+      throw new ApiError(400, "Workspace is already on the PRO plan");
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      const updatedOrg = await tx.organization.update({
+        where: { id: organizationId },
+        data: { plan: "PRO" },
+        select: { id: true, name: true, slug: true, plan: true },
+      });
+
+      const transaction = await tx.paymentTransaction.create({
+        data: {
+          amount: 2900,
+          currency: "USD",
+          plan: "PRO",
+          cardLast4: digits.slice(-4),
+          status: "SUCCEEDED",
+          organizationId,
+          paidById: userId,
+        },
+      });
+
+      return { organization: updatedOrg, transaction };
+    });
+
+    return result;
+  }
 }

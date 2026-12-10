@@ -160,4 +160,26 @@ export class OrganizationController {
         );
     },
   );
+
+  // GET /organizations/billing
+  static getBillingInfo = asyncHandler(async (req: Request, res: Response) => {
+    const data = await OrganizationService.getBillingInfo(
+      req.user!.organizationId,
+    );
+    res
+      .status(200)
+      .json(new ApiResponse(200, data, "Billing info retrieved successfully"));
+  });
+
+  // POST /organizations/upgrade-plan (Admin only)
+  static upgradePlanMock = asyncHandler(async (req: Request, res: Response) => {
+    const result = await OrganizationService.upgradePlanMock(
+      req.user!.organizationId,
+      req.user!.id,
+      req.body,
+    );
+    res
+      .status(200)
+      .json(new ApiResponse(200, result, "Workspace upgraded to PRO plan!"));
+  });
 }

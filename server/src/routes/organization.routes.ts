@@ -25,6 +25,14 @@ router.patch(
   OrganizationController.toggleMemberStatus,
 );
 
+// Billing & Mock Payment routes
+router.get("/billing", OrganizationController.getBillingInfo);
+router.post(
+  "/upgrade-plan",
+  authorize(Role.ADMIN),
+  OrganizationController.upgradePlanMock,
+);
+
 // GET /api/v1/organizations/invitations (User's pending invitations)
 router.get("/invitations", OrganizationController.getPendingInvitations);
 
