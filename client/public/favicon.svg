@@ -1,49 +1,56 @@
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <!-- Left Pillar Gradient -->
-    <linearGradient id="fav-m-left" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#818cf8" />
-      <stop offset="100%" stop-color="#4338ca" />
+    <linearGradient id="fav-kd-pillar-front" x1="5" y1="4" x2="12" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a5b4fc" />
+      <stop offset="50%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#3730a3" />
     </linearGradient>
 
-    <!-- Center Fold Gradient -->
-    <linearGradient id="fav-m-center" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#c084fc" />
-      <stop offset="50%" stop-color="#818cf8" />
+    <linearGradient id="fav-kd-pillar-side" x1="11" y1="5" x2="13.5" y2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4338ca" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+
+    <linearGradient id="fav-kd-wing-top" x1="12" y1="16" x2="27" y2="5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a855f7" />
+      <stop offset="55%" stop-color="#6366f1" />
       <stop offset="100%" stop-color="#22d3ee" />
     </linearGradient>
 
-    <!-- Right Pillar Gradient -->
-    <linearGradient id="fav-m-right" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#4f46e5" />
+    <linearGradient id="fav-kd-wing-bottom" x1="12" y1="16" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312e81" />
+      <stop offset="55%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#38bdf8" />
     </linearGradient>
   </defs>
 
   <!-- Dark Rounded Container -->
   <rect width="32" height="32" rx="8" fill="#0c0c0e" stroke="#6366f1" stroke-opacity="0.5" stroke-width="1.5" />
 
-  <!-- Left Wing / Pillar -->
+  <!-- 3D Pillar Side Depth -->
+  <path d="M 10.5 5.5 L 13 7 L 13 25 L 10.5 26.5 Z" fill="url(#fav-kd-pillar-side)" />
+
+  <!-- Left Vertical Pillar -->
   <path
-    d="M 5 26 L 5 8 C 5 6.3 6.3 5 8 5 L 10 5 C 11.1 5 12 5.9 12 7 L 12 26 C 12 26.6 11.4 27 10.8 27 L 6.2 27 C 5.5 27 5 26.5 5 26 Z"
-    fill="url(#fav-m-left)"
+    d="M 5 7 C 5 5.6 6.1 4.5 7.5 4.5 L 10.2 4.5 C 11 4.5 11.5 5 11.5 5.8 L 11.5 26.2 C 11.5 27 11 27.5 10.2 27.5 L 7.5 27.5 C 6.1 27.5 5 26.4 5 25 Z"
+    fill="url(#fav-kd-pillar-front)"
   />
 
-  <!-- Isometric Center Chevron -->
+  <!-- Lower 'K' Wing -->
   <path
-    d="M 10 7 L 16 16.5 L 22 7 C 22.6 6.1 23.8 6.1 24.4 7 L 24.5 7.2 L 17.5 19 C 16.7 20.3 15.3 20.3 14.5 19 L 7.5 7.2 L 7.6 7 C 8.2 6.1 9.4 6.1 10 7 Z"
-    fill="url(#fav-m-center)"
+    d="M 12.2 16.2 L 17.5 13.8 L 26.6 25 C 27.3 25.9 26.7 27.3 25.5 27.3 L 21.8 27.3 C 21 27.3 20.3 26.9 19.8 26.3 L 12.2 16.2 Z"
+    fill="url(#fav-kd-wing-bottom)"
   />
 
-  <!-- Right Wing / Pillar -->
+  <!-- Upper 'K' Wing -->
   <path
-    d="M 20 7 C 20 5.9 20.9 5 22 5 L 24 5 C 25.7 5 27 6.3 27 8 L 27 26 C 27 26.5 26.5 27 25.8 27 L 21.2 27 C 20.6 27 20 26.6 20 26 L 20 7 Z"
-    fill="url(#fav-m-right)"
+    d="M 11.5 16.2 L 20.2 5.4 C 20.7 4.8 21.4 4.5 22.1 4.5 L 25.6 4.5 C 26.8 4.5 27.4 5.9 26.6 6.8 L 16.8 18.4 C 16 19.3 14.6 19.3 13.7 18.4 L 11.5 16.2 Z"
+    fill="url(#fav-kd-wing-top)"
   />
 
-  <!-- Core Milestone Gem -->
-  <polygon
-    points="16,13 18.5,16.5 16,20 13.5,16.5"
-    fill="#ffffff"
-  />
+  <!-- Specular Highlight -->
+  <path d="M 21.2 5.2 L 25.4 5.2" stroke="#e0f2fe" stroke-width="0.9" stroke-linecap="round" opacity="0.7" />
+
+  <!-- Core Vertex Node -->
+  <polygon points="14.5,14.2 16.8,16.2 14.5,18.2 12.6,16.2" fill="#ffffff" opacity="0.9" />
 </svg>
