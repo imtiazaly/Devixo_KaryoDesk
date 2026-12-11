@@ -27,12 +27,12 @@ export const KaryoDeskLogo: React.FC<KaryoDeskLogoProps> = ({
     <div
       className={`inline-flex items-center ${currentSize.gap} ${className} select-none`}
     >
-      {/* ── Enterprise Geometric SVG Mark ── */}
+      {/* ── Premium 3D Isometric 'K' Emblem ── */}
       <div
-        className="relative shrink-0 flex items-center justify-center rounded-xl bg-gradient-to-b from-zinc-900 to-black p-1 border border-indigo-500/30 shadow-lg shadow-indigo-500/10"
+        className="relative shrink-0 flex items-center justify-center rounded-xl bg-gradient-to-b from-zinc-900 via-zinc-950 to-black p-1 border border-indigo-500/35 shadow-lg shadow-indigo-500/15"
         style={{ width: px + 8, height: px + 8 }}
       >
-        {/* Subtle Ambient Glow */}
+        {/* Ambient 3D Glow */}
         <div className="absolute inset-0 rounded-xl bg-indigo-500/20 blur-md -z-10" />
 
         <svg
@@ -43,75 +43,105 @@ export const KaryoDeskLogo: React.FC<KaryoDeskLogoProps> = ({
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
-            {/* Left Pillar: Deep Indigo to Violet */}
+            {/* Left 3D Pillar Front Face */}
             <linearGradient
-              id="m-grad-left"
-              x1="4"
+              id="kd-pillar-front"
+              x1="5"
               y1="4"
-              x2="14"
+              x2="12"
               y2="28"
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#818cf8" />
-              <stop offset="100%" stopColor="#4338ca" />
+              <stop offset="0%" stopColor="#a5b4fc" />
+              <stop offset="50%" stopColor="#6366f1" />
+              <stop offset="100%" stopColor="#3730a3" />
             </linearGradient>
 
-            {/* Center Peak/Apex: Luminous Violet to Cyan */}
+            {/* Left Pillar 3D Bevel Edge */}
             <linearGradient
-              id="m-grad-center"
-              x1="10"
-              y1="4"
-              x2="22"
-              y2="28"
+              id="kd-pillar-side"
+              x1="11"
+              y1="5"
+              x2="13.5"
+              y2="27"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#4338ca" />
+              <stop offset="100%" stopColor="#1e1b4b" />
+            </linearGradient>
+
+            {/* Upper Wing (Luminous Violet to Cyan) */}
+            <linearGradient
+              id="kd-wing-top"
+              x1="12"
+              y1="16"
+              x2="27"
+              y2="5"
               gradientUnits="userSpaceOnUse"
             >
               <stop offset="0%" stopColor="#a855f7" />
-              <stop offset="50%" stopColor="#6366f1" />
-              <stop offset="100%" stopColor="#06b6d4" />
+              <stop offset="55%" stopColor="#6366f1" />
+              <stop offset="100%" stopColor="#22d3ee" />
             </linearGradient>
 
-            {/* Right Pillar: Electric Cyan to Indigo */}
+            {/* Lower Wing (Deep Indigo to Electric Sky) */}
             <linearGradient
-              id="m-grad-right"
-              x1="18"
-              y1="4"
-              x2="28"
-              y2="28"
+              id="kd-wing-bottom"
+              x1="12"
+              y1="16"
+              x2="27"
+              y2="27"
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#4f46e5" />
+              <stop offset="0%" stopColor="#312e81" />
+              <stop offset="55%" stopColor="#4f46e5" />
+              <stop offset="100%" stopColor="#38bdf8" />
             </linearGradient>
 
-            {/* Glow Filter */}
-            <filter id="m-glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="0.8" result="blur" />
+            {/* Soft 3D Glow Filter */}
+            <filter id="kd-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="0.7" result="blur" />
               <feComposite in="SourceGraphic" in2="blur" operator="over" />
             </filter>
           </defs>
 
-          {/* Left Wing / Pillar */}
+          {/* 1. 3D Pillar Side Depth */}
           <path
-            d="M 5 26 L 5 8 C 5 6.3 6.3 5 8 5 L 10 5 C 11.1 5 12 5.9 12 7 L 12 26 C 12 26.6 11.4 27 10.8 27 L 6.2 27 C 5.5 27 5 26.5 5 26 Z"
-            fill="url(#m-grad-left)"
+            d="M 10.5 5.5 L 13 7 L 13 25 L 10.5 26.5 Z"
+            fill="url(#kd-pillar-side)"
           />
 
-          {/* Isometric Center Chevron (The dynamic 'M' fold) */}
+          {/* 2. Left Vertical Pillar (Front Face) */}
           <path
-            d="M 10 7 L 16 16.5 L 22 7 C 22.6 6.1 23.8 6.1 24.4 7 L 24.5 7.2 L 17.5 19 C 16.7 20.3 15.3 20.3 14.5 19 L 7.5 7.2 L 7.6 7 C 8.2 6.1 9.4 6.1 10 7 Z"
-            fill="url(#m-grad-center)"
-            filter="url(#m-glow)"
+            d="M 5 7 C 5 5.6 6.1 4.5 7.5 4.5 L 10.2 4.5 C 11 4.5 11.5 5 11.5 5.8 L 11.5 26.2 C 11.5 27 11 27.5 10.2 27.5 L 7.5 27.5 C 6.1 27.5 5 26.4 5 25 Z"
+            fill="url(#kd-pillar-front)"
           />
 
-          {/* Right Wing / Pillar */}
+          {/* 3. Lower 'K' Wing (Behind upper fold for 3D overlap) */}
           <path
-            d="M 20 7 C 20 5.9 20.9 5 22 5 L 24 5 C 25.7 5 27 6.3 27 8 L 27 26 C 27 26.5 26.5 27 25.8 27 L 21.2 27 C 20.6 27 20 26.6 20 26 L 20 7 Z"
-            fill="url(#m-grad-right)"
+            d="M 12.2 16.2 L 17.5 13.8 L 26.6 25 C 27.3 25.9 26.7 27.3 25.5 27.3 L 21.8 27.3 C 21 27.3 20.3 26.9 19.8 26.3 L 12.2 16.2 Z"
+            fill="url(#kd-wing-bottom)"
           />
 
-          {/* Core Milestone Gem (Small luminous diamond at the vertex) */}
+          {/* 4. Upper 'K' Wing (Luminous 3D Foreground Ribbon) */}
+          <path
+            d="M 11.5 16.2 L 20.2 5.4 C 20.7 4.8 21.4 4.5 22.1 4.5 L 25.6 4.5 C 26.8 4.5 27.4 5.9 26.6 6.8 L 16.8 18.4 C 16 19.3 14.6 19.3 13.7 18.4 L 11.5 16.2 Z"
+            fill="url(#kd-wing-top)"
+            filter="url(#kd-glow)"
+          />
+
+          {/* 5. Specular 3D Highlight Edge on Top Wing */}
+          <path
+            d="M 21.2 5.2 L 25.4 5.2"
+            stroke="#e0f2fe"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+
+          {/* 6. Luminous Core Vertex Node */}
           <polygon
-            points="16,13 18.5,16.5 16,20 13.5,16.5"
+            points="14.5,14.2 16.8,16.2 14.5,18.2 12.6,16.2"
             fill="#ffffff"
             opacity="0.9"
           />
@@ -122,7 +152,7 @@ export const KaryoDeskLogo: React.FC<KaryoDeskLogoProps> = ({
       {showWordmark && (
         <div className="flex items-center gap-2">
           <span
-            className={`font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-zinc-100 via-zinc-200 to-zinc-400 ${currentSize.text}`}
+            className={`font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-200 to-indigo-300 ${currentSize.text}`}
           >
             KaryoDesk
           </span>
